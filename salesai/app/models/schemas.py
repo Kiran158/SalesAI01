@@ -18,3 +18,27 @@ class SemanticSearchResults(BaseModel):
 
 class SemanticSearchResponse(BaseModel):
     results:List[SemanticSearchResults]
+
+
+#Schema for ML services
+class DealPredictionRequest(BaseModel):
+    units_sold:int
+    discount_percent:float
+    region:str
+    product_category:str
+    product_name:str
+    customer_segment:str
+    sales_channel:str
+    sales_rep:str
+    deal_notes:Optional[str] = Field(
+        None,
+        description="Optional free-text notes about the deal_notes used for context search"
+    )
+    top_k_context:int = Field(
+        3, #top 3 deals
+        description="How many similar deals to return from semantic search"
+    )
+
+class DealPredictResponse(BaseModel):
+    predicted_revenue:float
+    similar_deals:List[SemanticSearchResults]
