@@ -49,72 +49,6 @@ def ensure_salesdeal_Schema() -> None:
         ],
         vectorizer_config = Configure.Vectorizer.none(),     # We provide vectors for ourselves and not using weaviate-based vectoriser
     )
- 
-## perform semantic search over the sales deal collection using openai embeddings
-## args (query: querying natural lang text to search by meaning,top_k: how many results to return)
-## returns: list of dict with deal properties and distance
-# def semantic_search(query: str, top_k: int = 5) -> list[dict]:
-#     """
-#     Perform semantic search over the 'SalesDeal' collection.
- 
-#     - Uses OpenAI embeddings (text-embedding-3-small)
-#     - Queries Weaviate Cloud with nearVector
-#     - Safely handles cases where there are no results
-#     """
-#     # Make sure the collection exists
-#     ensure_salesdeal_Schema()
- 
-#     client = get_weaviate_client()
-#     collection = client.collections.get("SalesDeal")
- 
-#     # Get embedding for the query
-#     query_vector = embed_text(query)
- 
-#     # Run the nearVector query
-#     result = collection.query.near_vector(
-#         near_vector=query_vector,
-#         limit=top_k,
-#         return_properties=[
-#             "orderId",
-#             "productName",
-#             "revenueInr",
-#             "dealNotes",
-#             "region",
-#             "customerSegment",
-#         ],
-#         include_vector=False,
-#         return_metadata=["distance"],
-#     )
- 
-#     hits: list[dict] = []
- 
-   
-#     if result is None:
-#         return hits
- 
-#     objs = getattr(result, "objects", None)
-#     if not objs:
-#         # No objects returned (empty result set)
-#         return hits
- 
-   
-#     for obj in objs:
-#         props = getattr(obj, "properties", {}) or {}
-#         additional = getattr(obj, "additional", {}) or {}
- 
-#         hits.append(
-#             {
-#                 "order_id": props.get("orderId"),
-#                 "product_name": props.get("productName"),
-#                 "revenue_inr": props.get("revenueInr"),
-#                 "deal_notes": props.get("dealNotes"),
-#                 "region": props.get("region"),
-#                 "customer_segment": props.get("customerSegment"),
-#                 "distance": obj.metadata["distance"]
-#             }
-#         )
- 
-#     return hits
 
 def semantic_search(query: str, top_k: int = 5) -> List[Dict]:
     """
@@ -139,6 +73,7 @@ def semantic_search(query: str, top_k: int = 5) -> List[Dict]:
         limit=top_k,
         return_properties=[
             "orderId",
+            "orderDate",
             "productName",
             "revenueInr",
             "dealNotes",
@@ -163,6 +98,7 @@ def semantic_search(query: str, top_k: int = 5) -> List[Dict]:
         hits.append(
             {
                 "order_id": props.get("orderId"),
+                "order_date": props.get("order_date"),
                 "product_name": props.get("productName"),
                 "revenue_inr": props.get("revenueInr"),
                 "deal_notes": props.get("dealNotes"),

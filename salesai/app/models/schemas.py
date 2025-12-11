@@ -1,6 +1,6 @@
 from pydantic import BaseModel, Field
 from typing import List, Optional
-
+from datetime import date
 
 class SemanticSearchRequest(BaseModel):
     query:str=Field(..., description="natural language text to search for similar deals")
@@ -42,3 +42,33 @@ class DealPredictionRequest(BaseModel):
 class DealPredictResponse(BaseModel):
     predicted_revenue:float
     similar_deals:List[SemanticSearchResults]
+
+
+class Analytics_Deal(BaseModel):
+    order_id: Optional[str] = None
+    product_name: Optional[str] = None
+    revenue_inr: Optional[float] = None
+    deal_notes: Optional[str] = None
+    region: Optional[str] = None
+    customer_segment: Optional[str] = None
+    distance: Optional[float] = None
+    order_date: Optional[str] = None
+
+class RAG_Analytics_Filters(BaseModel):
+    product_name: Optional[str] = Field(None, description = "Filter deals by product_name. Ex: Laptop")
+    start_date: Optional[date] = Field(None, description = "Filter deals by date >= Order_date.")
+    end_date: Optional[date] = Field(None, description = "Filter deals by date <= Order_date.")
+
+class RAG_Analytics_Request(BaseModel):
+    question: str = Field(..., description = "Natural language question about past deals")
+    intent: str = Field("max_revenue_deal", description = "Type of analytics to run for supporting max deal")
+    filters: Optional[RAG_Analytics_Filters] = None
+    top_k: int = Field(20, description = "How many matching candidate deals to fetch from Semantic search before aggregation")
+
+class RAG_Analytics_Response(BaseModel):
+    question: str
+    intent: str
+    answer_text: str
+    metric_value: Optional[float] = None
+    best_deal: Optional[Analytics_Deal] = None
+    candidates_considered: int

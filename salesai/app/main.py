@@ -1,6 +1,6 @@
 from app.config import settings
 from fastapi import FastAPI
-from app.routers import search_router, data_router, ml_router
+from app.routers import search_router, data_router, ml_router, rag_router
 
 
 app = FastAPI(title="sales ai api")
@@ -17,3 +17,4 @@ def health_check():
 app.include_router(search_router.router)
 app.include_router(data_router.router)
 app.include_router(ml_router.router)
+app.include_router(rag_router.router)
