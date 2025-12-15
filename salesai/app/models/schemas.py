@@ -1,5 +1,5 @@
 from pydantic import BaseModel, Field
-from typing import List, Optional
+from typing import List, Optional, Any, Dict
 from datetime import date
 
 class SemanticSearchRequest(BaseModel):
@@ -72,3 +72,24 @@ class RAG_Analytics_Response(BaseModel):
     metric_value: Optional[float] = None
     best_deal: Optional[Analytics_Deal] = None
     candidates_considered: int
+
+class AgentRequest(BaseModel):
+    query: str = Field(..., description="User natural language query")
+    dry_run: Optional[bool] = Field(
+        False, description="If true, run agent without executing tools"
+    )
+    persist_trace: Optional[bool] = Field(
+        False, description="If true, persist reasoning trace"
+    )
+ 
+class PlanOnlyRequest(BaseModel):
+    query: str = Field(..., description="User query for planning only")
+ 
+class AgentResponse(BaseModel):
+    ok: bool = None 
+    stage: Optional[str] = None 
+    plan: Optional[List[Dict[str,Any]]] = None 
+    explain: Optional[str] = None 
+    trace: Optional[List[Dict[str,Any]]] = None 
+    answer: Optional[str] = None 
+    error: Optional[str] = None
